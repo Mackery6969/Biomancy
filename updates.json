@@ -1,6 +1,7 @@
 {
   "homepage": "https://www.curseforge.com/minecraft/mc-mods/biomancy-port",
   "1.21.1": {
+    "2.9.8.11": "Fixes a lot of things.\nTheres too much to list.\n\nCheck the changelog.",
     "2.9.8.10": "Fixed essences and membranes from not being visible due to no render layer being set for them.",
     "2.9.8.9": "Primal orfices now properly generate in the flesh mound, allowing for proper acid generation.\nSable sublevels with flesh veins from falling through the world.",
     "2.9.8.8": "Fixed the Primordial Cradle from causing memory leaks.\nFixed a Neoforge security vulnerability where hackers could trigger denial-of-service attacks in a minecraft server.",
@@ -13,7 +14,7 @@
     "2.9.8.1": "Initial release."
   },
   "promos": {
-    "1.21.1-latest": "2.9.8.10",
-    "1.21.1-recommended": "2.9.8.10"
+    "1.21.1-latest": "2.9.8.11",
+    "1.21.1-recommended": "2.9.8.11"
   }
 }

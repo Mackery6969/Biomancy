@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.9.8.11] - 2026-12-05
+
+### Fixed
+
+- Fixed items from not being able to be enchanted in survival mode, due to the items not having the proper tags set on them. ([Mackery6969/Biomancy#75](https://github.com/Mackery6969/Biomancy/issues/75))
+- Fixed the inventory item border from showing on non-biomancy items, as the border was never properly removed. ([Mackery6969/Biomancy#72](https://github.com/Mackery6969/Biomancy/issues/72))
+- Fixed the primal energy supply config of the Primordial Cradle being ignored, where the flesh veins created charge out of nothing and kept spreading forever after a single feeding, even when set to limited ([Mackery6969/Biomancy#70](https://github.com/Mackery6969/Biomancy/issues/70))
+- Fixed it so Bioforge recipes will properly remove the required items from its slots. (Occasional Bug) ([#202](https://github.com/Elenterius/Biomancy/issues/202))
+- Fixed armor layering from glitching out when wearing a biomancy chestplate or a biomancy helmet. ([#193](https://github.com/Elenterius/Biomancy/issues/193))
+- Fixed the player head recipe to properly give the correct UUID of the player head being crafted, instead of always giving the default UUID of a player head. ([#195](https://github.com/Elenterius/Biomancy/issues/195))
+
+### Changed
+
+- Changed armor to properly have armor tags. ([#212](https://github.com/Elenterius/Biomancy/issues/212))
+
+### Added
+
+- Added the ability for the primordial cradle to spread to sable sublevels. ([Mackery6969/Biomancy#71](https://github.com/Mackery6969/Biomancy/issues/71))
+
+### Known Issues
+
+- The cradle eye glitches with some shaders, causing it to not render properly. This seems to be an issue with the shader itself. ([#112](https://github.com/Elenterius/Biomancy/issues/112))
+
 ## [2.9.8.10] - 2026-11-04
 
 ### Fixed
