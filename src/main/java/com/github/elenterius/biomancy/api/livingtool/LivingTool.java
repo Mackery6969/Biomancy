@@ -22,7 +22,7 @@ import java.util.Set;
 @ApiStatus.Experimental
 public interface LivingTool extends NutrientsContainerItem {
 
-	Set<ResourceKey<Enchantment>> INVALID_ENCHANTMENTS = Set.of(Enchantments.FLAME, Enchantments.FIRE_ASPECT, Enchantments.FIRE_PROTECTION, Enchantments.UNBREAKING);
+	Set<ResourceKey<Enchantment>> INVALID_ENCHANTMENTS = Set.of(Enchantments.FLAME, Enchantments.FIRE_ASPECT, Enchantments.FIRE_PROTECTION, Enchantments.UNBREAKING, Enchantments.MENDING);
 
 	default boolean isValidEnchantment(ItemStack livingTool, Holder<Enchantment> enchantment) {
 		return !enchantment.is(k -> INVALID_ENCHANTMENTS.contains(k));

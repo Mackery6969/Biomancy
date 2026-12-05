@@ -178,7 +178,9 @@ public class FleshVeinsBlock extends MultifaceBlock implements SimpleWaterlogged
 				boolean chamberContainsCloseOffsetPos = chamber.contains(closeOffsetPos);
 
 				if (chamberContainsCloseOffsetPos && !closeOffsetState.is(ModBlocks.BLOOMLIGHT.get())) {
-					ChamberDecorator.PartOfDecorationResult result = chamberDecorator.isBlockPartOfDecoration(chamber, level, closeOffsetPos, closeOffsetState);
+					MoundChamber owningChamber = mound.getChamberAt(closeOffsetPos);
+					if (owningChamber == null) owningChamber = chamber;
+					ChamberDecorator.PartOfDecorationResult result = owningChamber.getDecorator().isBlockPartOfDecoration(owningChamber, level, closeOffsetPos, closeOffsetState);
 					if (result.positionIsValid && !result.materialIsValid) {
 						return destroyBlockAndConvertIntoEnergy(level, closeOffsetPos, energyHandler, 30);
 					}
@@ -720,7 +722,7 @@ public class FleshVeinsBlock extends MultifaceBlock implements SimpleWaterlogged
 		int currentCharge = getCharge(state);
 		if (currentCharge < CHARGE.getMax()) {
 			int usedCharge = Math.min(amount, CHARGE.getMax() - currentCharge);
-			setCharge(level, pos.immutable(), state, currentCharge + usedCharge);
+			setCharge(level, pos.immutable(), state, usedCharge);
 			return usedCharge;
 		}
 		return 0;

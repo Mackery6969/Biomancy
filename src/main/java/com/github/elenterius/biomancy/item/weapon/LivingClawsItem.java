@@ -20,6 +20,7 @@ import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TooltipFlag;
@@ -31,6 +32,7 @@ import net.neoforged.neoforge.common.ItemAbilities;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class LivingClawsItem extends SimpleClawsItem implements SpecialLivingTool, KeyPressListener {
 
@@ -132,6 +134,16 @@ public class LivingClawsItem extends SimpleClawsItem implements SpecialLivingToo
 	@Override
 	public boolean isDamageable(ItemStack stack) {
 		return false;
+	}
+
+	@Override
+	public int getDamage(ItemStack stack) {
+		return 0;
+	}
+
+	@Override
+	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T entity, Consumer<Item> onBroken) {
+		return 0;
 	}
 
 	@Override

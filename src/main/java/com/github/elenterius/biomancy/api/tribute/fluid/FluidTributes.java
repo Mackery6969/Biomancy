@@ -23,7 +23,7 @@ public final class FluidTributes {
 	private static final FluidTribute MILK_MILLI_TRIBUTE = FluidTribute.of(Tributes.getTribute(Items.MILK_BUCKET.getDefaultInstance()), 1000);
 
 	static {
-		register(NeoForgeMod.MILK.get(), resource -> MILK_MILLI_TRIBUTE);
+		NeoForgeMod.MILK.asOptional().ifPresent(fluid -> register(fluid, resource -> MILK_MILLI_TRIBUTE));
 	}
 
 	private FluidTributes() {}

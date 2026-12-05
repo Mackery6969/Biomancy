@@ -15,6 +15,7 @@ import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -129,6 +130,9 @@ public class ModItemTagsProvider extends ItemTagsProvider {
 				.addOptionalTag(ModItemTags.C_TOOLS_KNIVES.location());
 
 		createTag(ItemTags.SWORD_ENCHANTABLE)
+				.add(ModItems.stream().filter(item -> item instanceof ClawsItem));
+
+		createTag(ItemTags.SHARP_WEAPON_ENCHANTABLE)
 				.add(ModItems.stream().filter(item -> item instanceof ClawsItem));
 
 		Set<Item> advancedTypes = Set.of(
@@ -250,6 +254,11 @@ public class ModItemTagsProvider extends ItemTagsProvider {
 		createTag(biomancyTag("primordial_type")).add(primordialTypes.stream().sorted(Comparator.comparing(Item::getDescriptionId)));
 	}
 
+	private void addArmorTag(TagKey<Item> tag, ArmorItem.Type type) {
+		createTag(tag)
+				.add(ModItems.stream().filter(item -> item instanceof ArmorItem armor && armor.getType() == type));
+	}
+
 	private void addMinecraftTags() {
 		//		tag(ItemTags.FENCES).getInternalBuilder().addTag(ModTags.Blocks.FLESHY_FENCES.getName(), BiomancyMod.MOD_ID);
 
@@ -283,6 +292,11 @@ public class ModItemTagsProvider extends ItemTagsProvider {
 				.addTag(clawsTag)
 				.addTag(swordsTag)
 				.add(ModItems.INJECTOR.get(), ModItems.ESSENCE_EXTRACTOR.get());
+
+		addArmorTag(ItemTags.HEAD_ARMOR, ArmorItem.Type.HELMET);
+		addArmorTag(ItemTags.CHEST_ARMOR, ArmorItem.Type.CHESTPLATE);
+		addArmorTag(ItemTags.LEG_ARMOR, ArmorItem.Type.LEGGINGS);
+		addArmorTag(ItemTags.FOOT_ARMOR, ArmorItem.Type.BOOTS);
 
 		createTag(Tags.Items.CHESTS).add(ModItems.FLESHKIN_CHEST.get());
 

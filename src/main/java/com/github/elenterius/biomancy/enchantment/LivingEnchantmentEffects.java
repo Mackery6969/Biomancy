@@ -50,10 +50,14 @@ public final class LivingEnchantmentEffects {
 	}
 
 	private static ItemStack getBestRepairItem(Player player, int neededRepairValue) {
+		return getBestRepairItem(player, neededRepairValue, 0);
+	}
+
+	private static ItemStack getBestRepairItem(Player player, int neededRepairValue, int maxError) {
 		NonNullList<ItemStack> items = player.getInventory().items;
 
 		ItemStack repairItemStack = ItemStack.EMPTY;
-		int minError = Integer.MAX_VALUE;
+		int minError = Math.max(maxError, 0) + 1;
 
 		//loop through hot-bar slots
 		for (int i = 0; i < 9; i++) {
@@ -64,15 +68,13 @@ public final class LivingEnchantmentEffects {
 
 			int error;
 			Item item = itemStack.getItem();
-			if (item == ModItems.NUTRIENT_PASTE.get() || item == ModItems.NUTRIENT_BAR.get()) {
-				error = repairValue > neededRepairValue ? (repairValue - neededRepairValue) / 2 : -repairValue * 2;
-			}
-			else {
-				error = repairValue > neededRepairValue ? (repairValue - neededRepairValue) * 2 : -repairValue / 2;
-			}
+			error = repairValue > neededRepairValue ? repairValue - neededRepairValue : -repairValue;
 
 			if (error < minError) {
 				minError = error;
+				repairItemStack = itemStack;
+			}
+			else if (error == minError && (item == ModItems.NUTRIENT_PASTE.get() || item == ModItems.NUTRIENT_BAR.get())) {
 				repairItemStack = itemStack;
 			}
 		}
@@ -84,7 +86,7 @@ public final class LivingEnchantmentEffects {
 		if (player.getHealth() <= 10f) return;
 
 		FoodData foodData = player.getFoodData();
-		if (foodData.getFoodLevel() <= 2) return;
+		if (foodData.getFoodLevel() <= 2 && foodData.getSaturationLevel() < 1f) return;
 
 		Holder<Enchantment> enchantment = ModEnchantments.getHolder(ModEnchantments.PARASITIC_METABOLISM, player.level());
 		List<Map.Entry<EquipmentSlot, ItemStack>> enchantedItems = EnchantmentUtil.getItemsWithEnchantment(enchantment, player, LivingTool.NEED_NUTRIENTS_PREDICATE);
@@ -98,7 +100,12 @@ public final class LivingEnchantmentEffects {
 			item.increaseNutrients(stack, Nutrients.getRepairValue(ModItems.NUTRIENT_PASTE.get().getDefaultInstance()) + bonusRepairValue);
 
 			if (!player.getAbilities().invulnerable) {
-				foodData.setFoodLevel(foodData.getFoodLevel() - 1);
+				if (foodData.getSaturationLevel() >= 1f) {
+					foodData.setSaturation(foodData.getSaturationLevel() - 1f);
+				}
+				else {
+					foodData.setFoodLevel(foodData.getFoodLevel() - 1);
+				}
 			}
 		}
 	}

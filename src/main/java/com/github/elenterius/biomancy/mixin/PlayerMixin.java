@@ -104,6 +104,8 @@ public abstract class PlayerMixin extends LivingEntity {
 
 	@Inject(method = "isModelPartShown", at = @At("HEAD"), cancellable = true)
 	private void onIsModelPartShown(PlayerModelPart part, CallbackInfoReturnable<Boolean> cir) {
+		if (!LivingArmorItem.hidesOuterSkinLayers()) return;
+
 		//don't render outer skin overlay when wearing the acolyte armor to prevent z-fighting, etc.
 		switch (part) {
 			case HAT -> {

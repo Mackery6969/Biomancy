@@ -22,6 +22,7 @@
     "ServerGamePacketListenerImplMixin",
     "ServerLevelMixin",
     "SignBlockEntityMixin",
+    "SmithingTrimRecipeMixin",
     "ThrownPotionMixin",
     "VillagerMakeLoveMixin",
     "VillagerMixin",
