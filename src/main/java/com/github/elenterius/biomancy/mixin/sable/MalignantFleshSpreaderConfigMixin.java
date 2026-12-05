@@ -2,6 +2,7 @@ package com.github.elenterius.biomancy.mixin.sable;
 
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
+import dev.ryanhcode.sable.sublevel.plot.LevelPlot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -21,8 +22,11 @@ public abstract class MalignantFleshSpreaderConfigMixin {
 		SubLevel subLevel = Sable.HELPER.getContaining(realLevel, pos);
 		if (subLevel == null) return; // not on a structure, spread normally
 
+		LevelPlot plot = subLevel.getPlot();
 		BlockPos target = spreadPos.pos();
-		if (!subLevel.getPlot().getBoundingBox().contains(target.getX(), target.getY(), target.getZ())) {
+		int margin = 3;
+		boolean insidePlot = plot.contains(target.getX() - margin, target.getZ() - margin) && plot.contains(target.getX() + margin, target.getZ() + margin);
+		if (!insidePlot) {
 			cir.setReturnValue(false);
 		}
 	}

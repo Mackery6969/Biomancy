@@ -31,11 +31,21 @@ import java.util.function.Predicate;
 
 public class LivingArmorItem extends ArmorItem implements SimpleLivingTool {
 
+	private static boolean outerSkinLayersShown;
+
 	private final int maxNutrients;
 
 	public LivingArmorItem(Holder<ArmorMaterial> material, Type type, int maxNutrients, Properties properties) {
-		super(material, type, properties);
+		super(material, type, properties.durability(maxNutrients).setNoRepair());
 		this.maxNutrients = maxNutrients;
+	}
+
+	public static boolean hidesOuterSkinLayers() {
+		return !outerSkinLayersShown;
+	}
+
+	public static void setOuterSkinLayersShown(boolean shown) {
+		outerSkinLayersShown = shown;
 	}
 
 	public static int getNutrientsFromEquippedArmor(Player player, Predicate<ItemStack> predicate) {
@@ -219,7 +229,7 @@ public class LivingArmorItem extends ArmorItem implements SimpleLivingTool {
 	@Override
 	public int getDamage(ItemStack stack) {
 		int max = getMaxNutrients(stack);
-		return Mth.clamp(max - getNutrients(stack), 0, max);
+		return Mth.clamp(max - getNutrients(stack), 0, max - 1);
 	}
 
 	@Override
@@ -229,7 +239,9 @@ public class LivingArmorItem extends ArmorItem implements SimpleLivingTool {
 
 	@Override
 	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T entity, Consumer<Item> onBroken) {
-		decreaseNutrients(stack, amount);
+		if (entity == null || !entity.hasInfiniteMaterials()) {
+			decreaseNutrients(stack, amount);
+		}
 		return 0;
 	}
 

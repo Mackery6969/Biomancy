@@ -10,7 +10,7 @@ public final class ModStructureTags {
 	public static final TagKey<Structure> SMALL_WORM = tag("small_worm");
 	public static final TagKey<Structure> GIANT_WORM = tag("giant_worm");
 	public static final TagKey<Structure> VAULT = tag("vault");
-	public static final TagKey<Structure> LAB = tag("vault");
+	public static final TagKey<Structure> LAB = tag("lab");
 
 	private ModStructureTags() {}
 

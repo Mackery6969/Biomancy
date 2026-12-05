@@ -3,6 +3,7 @@ package com.github.elenterius.biomancy.client.gui.tooltip;
 import com.github.elenterius.biomancy.BiomancyMod;
 import com.github.elenterius.biomancy.api.nutrients.Nutrients;
 import com.github.elenterius.biomancy.init.ItemComments;
+import com.github.elenterius.biomancy.integration.iceberg.IcebergTooltipColors;
 import com.github.elenterius.biomancy.item.ItemTooltipStyleProvider;
 import com.github.elenterius.biomancy.styles.TextStyles;
 import com.github.elenterius.biomancy.tooltip.EmptyLineTooltipComponent;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
@@ -45,6 +47,11 @@ public final class TooltipHandler {
 		else if (stack.getItem() instanceof ItemTooltipStyleProvider styleProvider) {
 			styleProvider.getTooltipStyle().applyColorTo(tooltipEvent);
 		}
+	}
+
+	@SubscribeEvent(priority = EventPriority.LOWEST)
+	public static void onRenderTooltipColorResolved(final RenderTooltipEvent.Color tooltipEvent) {
+		IcebergTooltipColors.setCurrentColors(tooltipEvent.getBackgroundStart(), tooltipEvent.getBackgroundEnd(), tooltipEvent.getBorderStart(), tooltipEvent.getBorderEnd());
 	}
 
 	@SubscribeEvent

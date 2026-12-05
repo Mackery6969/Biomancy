@@ -9,24 +9,41 @@ import com.github.elenterius.biomancy.item.EssenceItem;
 import com.github.elenterius.biomancy.item.armor.LivingArmorItem;
 import com.github.elenterius.biomancy.item.armor.WarriorArmorItem;
 import com.github.elenterius.biomancy.item.injector.InjectorItem;
+import com.github.elenterius.biomancy.item.weapon.RavenousClawsItem;
 import com.github.elenterius.biomancy.util.CombatUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingTrimRecipe;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -125,6 +142,80 @@ public final class ItemRegressionGameTests {
 	}
 
 	@GameTest(template = EMPTY_PLATFORM)
+	public static void armorLosesNutrientsWhenWearerIsHurt(GameTestHelper helper) {
+		Player player = equipWarriorArmor(helper);
+		setNutrients(player, slot -> 2);
+
+		hurtArmor(player, 1);
+		helper.assertValueEqual(totalNutrients(player), 4, "nutrients after one armor hit");
+
+		hurtArmor(player, 4);
+		helper.assertValueEqual(totalNutrients(player), 0, "nutrients after an armor hit larger than the stored nutrients");
+
+		hurtArmor(player, 1);
+		for (ItemStack stack : player.getArmorSlots()) {
+			helper.assertFalse(stack.isEmpty(), "depleted living armor broke when hit");
+		}
+		helper.succeed();
+	}
+
+	@GameTest(template = EMPTY_PLATFORM)
+	public static void livingClawsIgnoreVanillaDurabilityDamage(GameTestHelper helper) {
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		RavenousClawsItem item = ModItems.RAVENOUS_CLAWS.get();
+		ItemStack claws = item.getDefaultInstance();
+		item.setNutrients(claws, 10);
+		claws.set(DataComponents.DAMAGE, 500);
+		player.setItemSlot(EquipmentSlot.MAINHAND, claws);
+
+		claws.hurtAndBreak(claws.getMaxDamage(), player, EquipmentSlot.MAINHAND);
+		helper.assertFalse(claws.isEmpty(), "living claws broke from vanilla durability damage");
+		helper.assertFalse(claws.isDamaged(), "living claws reported hidden vanilla durability damage");
+		helper.assertValueEqual(item.getNutrients(claws), 10, "nutrients after vanilla durability damage");
+		helper.succeed();
+	}
+
+	@GameTest(template = EMPTY_PLATFORM)
+	public static void livingGearSupportsVanillaEnchantmentsOutsideCreative(GameTestHelper helper) {
+		HolderLookup.RegistryLookup<Enchantment> enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+
+		assertSupportsEnchantment(helper, enchantments, ModItems.ACOLYTE_ARMOR_HELMET.get(), Enchantments.RESPIRATION, true);
+		assertSupportsEnchantment(helper, enchantments, ModItems.ACOLYTE_ARMOR_CHESTPLATE.get(), Enchantments.PROTECTION, true);
+		assertSupportsEnchantment(helper, enchantments, ModItems.WARRIOR_ARMOR_CHESTPLATE.get(), Enchantments.THORNS, true);
+		assertSupportsEnchantment(helper, enchantments, ModItems.WARRIOR_ARMOR_LEGGINGS.get(), Enchantments.SWIFT_SNEAK, true);
+		assertSupportsEnchantment(helper, enchantments, ModItems.WARRIOR_ARMOR_BOOTS.get(), Enchantments.FEATHER_FALLING, true);
+		assertSupportsEnchantment(helper, enchantments, ModItems.WARRIOR_ARMOR_HELMET.get(), Enchantments.BINDING_CURSE, true);
+		assertSupportsEnchantment(helper, enchantments, ModItems.WARRIOR_ARMOR_HELMET.get(), Enchantments.VANISHING_CURSE, true);
+		assertSupportsEnchantment(helper, enchantments, ModItems.WARRIOR_ARMOR_HELMET.get(), Enchantments.FEATHER_FALLING, false);
+		assertSupportsEnchantment(helper, enchantments, ModItems.WARRIOR_ARMOR_CHESTPLATE.get(), Enchantments.FIRE_PROTECTION, false);
+		assertSupportsEnchantment(helper, enchantments, ModItems.WARRIOR_ARMOR_BOOTS.get(), Enchantments.UNBREAKING, false);
+		assertSupportsEnchantment(helper, enchantments, ModItems.WARRIOR_ARMOR_BOOTS.get(), Enchantments.MENDING, false);
+
+		assertSupportsEnchantment(helper, enchantments, ModItems.RAVENOUS_CLAWS.get(), Enchantments.SHARPNESS, true);
+		assertSupportsEnchantment(helper, enchantments, ModItems.RAVENOUS_CLAWS.get(), Enchantments.SMITE, true);
+		assertSupportsEnchantment(helper, enchantments, ModItems.RAVENOUS_CLAWS.get(), Enchantments.LOOTING, true);
+		helper.succeed();
+	}
+
+	@GameTest(template = EMPTY_PLATFORM)
+	public static void livingArmorIsTaggedAsArmorButCannotBeTrimmed(GameTestHelper helper) {
+		helper.assertTrue(ModItems.ACOLYTE_ARMOR_HELMET.get().getDefaultInstance().is(ItemTags.HEAD_ARMOR), "acolyte helmet missing from head armor tag");
+		helper.assertTrue(ModItems.WARRIOR_ARMOR_CHESTPLATE.get().getDefaultInstance().is(ItemTags.CHEST_ARMOR), "warrior chestplate missing from chest armor tag");
+		helper.assertTrue(ModItems.WARRIOR_ARMOR_LEGGINGS.get().getDefaultInstance().is(ItemTags.LEG_ARMOR), "warrior leggings missing from leg armor tag");
+		helper.assertTrue(ModItems.WARRIOR_ARMOR_BOOTS.get().getDefaultInstance().is(Tags.Items.ARMORS), "warrior boots missing from conventional armors tag");
+
+		List<RecipeHolder<SmithingRecipe>> trimRecipes = helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.SMITHING).stream()
+				.filter(holder -> holder.value() instanceof SmithingTrimRecipe)
+				.toList();
+		helper.assertFalse(trimRecipes.isEmpty(), "no armor trim recipes loaded");
+		for (RecipeHolder<SmithingRecipe> holder : trimRecipes) {
+			helper.assertFalse(holder.value().isBaseIngredient(ModItems.WARRIOR_ARMOR_HELMET.get().getDefaultInstance()), holder.id() + " accepts living armor");
+			helper.assertTrue(holder.value().isBaseIngredient(Items.IRON_HELMET.getDefaultInstance()), holder.id() + " rejects vanilla armor");
+		}
+		helper.succeed();
+	}
+
+	@GameTest(template = EMPTY_PLATFORM)
 	public static void biometricMembraneRecipeAcceptsSideBySideIngredients(GameTestHelper helper) {
 		ItemStack essence = EssenceItem.fromEntityType(EntityType.COW, 1);
 		CraftingInput input = CraftingInput.of(2, 1, List.of(ModItems.BIOMETRIC_MEMBRANE.get().getDefaultInstance(), essence));
@@ -143,8 +234,18 @@ public final class ItemRegressionGameTests {
 		}
 	}
 
+	private static void assertSupportsEnchantment(GameTestHelper helper, HolderLookup.RegistryLookup<Enchantment> enchantments, Item item, ResourceKey<Enchantment> enchantment, boolean expected) {
+		boolean supported = item.getDefaultInstance().supportsEnchantment(enchantments.getOrThrow(enchantment));
+		helper.assertValueEqual(supported, expected, BuiltInRegistries.ITEM.getKey(item) + " supports " + enchantment.location());
+	}
+
 	private static void consumeNutrients(Player player, int amount) {
 		LivingArmorItem.consumeNutrientsFromEquippedArmor(player, amount, WarriorArmorItem.ARMOR_SET_PREDICATE);
+	}
+
+	private static void hurtArmor(Player player, float damagePerPiece) {
+		EquipmentSlot[] slots = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+		CommonHooks.onArmorHurt(player.damageSources().generic(), slots, damagePerPiece, player);
 	}
 
 	private static int totalNutrients(Player player) {

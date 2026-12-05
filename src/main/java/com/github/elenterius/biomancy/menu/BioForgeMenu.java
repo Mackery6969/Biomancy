@@ -111,7 +111,6 @@ public class BioForgeMenu extends PlayerContainerMenu {
 		}
 
 		resultContainer.setItem(0, resultStack);
-		setRemoteSlot(0, resultStack);
 		//serverPlayer.connection.send(new ClientboundContainerSetSlotPacket(containerId, incrementStateId(), resultSlotIndex, resultStack));
 		broadcastChanges();
 	}
@@ -339,13 +338,12 @@ public class BioForgeMenu extends PlayerContainerMenu {
 		for (int idx = 0; idx < inventory.items.size(); idx++) {
 			ItemStack foundStack = inventory.items.get(idx);
 			if (!foundStack.isEmpty()) {
-				for (int i = 0; i < ingredients.size(); i++) {
+				for (int i = 0; i < ingredients.size() && !foundStack.isEmpty(); i++) {
 					int remainingCost = ingredientCost[i];
 					if (remainingCost > 0 && ingredients.get(i).testItem(foundStack)) {
 						int amount = Math.min(remainingCost, foundStack.getCount());
 						foundStack.shrink(amount);
 						ingredientCost[i] -= amount;
-						break;
 					}
 				}
 			}
