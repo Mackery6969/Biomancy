@@ -32,6 +32,13 @@
 <img alt="" src="https://img.shields.io/badge/support me on Ko--fi-F16061?logo=ko-fi&logoColor=white&style=for-the-badge"></a>
 </p>
 
+> [!IMPORTANT]
+> This is a port of [Biomancy](https://github.com/Elenterius/Biomancy) maintained by Mackery, made with direct permission
+> from Elenterius and RhinoW.
+>
+> **AI-Generated Code Disclaimer:** Commits made in this port contain AI-generated code. The original Biomancy by
+> Elenterius, RhinoW and contributors was made without AI. See [DISCLOSURE](DISCLOSURE) for details.
+
 Biomancy is magi-tech Mod for Minecraft. The mod is inspired by Biopunk and Bio-Manipulation and features a fleshy art
 style.
 
