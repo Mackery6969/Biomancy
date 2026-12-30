@@ -1,1 +1,15 @@
-AI is and was used to scan code and make sure it's clean and up to date.
+AI-Generated Code Disclosure
+============================
+
+This repository is a fork/port of Biomancy, maintained by Mackery.
+
+Commits made in this fork contain AI-generated code. AI tools are and were used
+to write and change code, and to scan the code for bugs and keep it clean and
+up to date.
+
+The original Biomancy by Elenterius, RhinoW and contributors was made without AI.
+The use of AI applies only to changes made in this fork, and the original authors
+are not responsible for it.
+
+Original project: https://github.com/Elenterius/Biomancy
+Issues with this fork: https://github.com/Mackery6969/Biomancy/issues
