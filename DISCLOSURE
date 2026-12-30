@@ -1,7 +1,9 @@
-AI-Generated Code Disclosure
-============================
+Port Permission and AI-Generated Code Disclosure
+================================================
 
 This repository is a fork/port of Biomancy, maintained by Mackery.
+
+Permission: Elenterius and RhinoW gave Mackery direct permission to make this port.
 
 Commits made in this fork contain AI-generated code. AI tools are and were used
 to write and change code, and to scan the code for bugs and keep it clean and
